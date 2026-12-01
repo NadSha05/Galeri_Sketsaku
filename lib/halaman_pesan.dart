@@ -3,9 +3,10 @@ import 'model_menu.dart';
 import 'halaman_ringkasan.dart';
 
 // TAMPILAN 2: Form pemesanan
-// (Form Field, Slider, Radio, Checkbox, Switch, Date Picker)
+// Memakai StatefulWidget karena isinya bisa berubah
 class HalamanPesan extends StatefulWidget {
   final MenuKopi menu;
+
   const HalamanPesan({super.key, required this.menu});
 
   @override
@@ -13,62 +14,52 @@ class HalamanPesan extends StatefulWidget {
 }
 
 class _HalamanPesanState extends State<HalamanPesan> {
-  final _formKey = GlobalKey<FormState>();
-  final _namaCtrl = TextEditingController();
+  // Variabel untuk menyimpan pilihan pengguna
+  final TextEditingController namaController = TextEditingController();
+  double jumlah = 1;
+  String ukuran = 'Kecil';
+  bool extraShot = false;
+  bool bawaPulang = false;
 
-  double _jumlah = 1;
-  String _ukuran = 'Sedang';
-  bool _extraShot = false;
-  bool _whippedCream = false;
-  bool _bawaPulang = false;
-  DateTime _tanggal = DateTime.now();
+  // Menghitung total harga
+  int hitungTotal() {
+    int harga = widget.menu.harga;
 
-  static const Map<String, int> _hargaUkuran = {
-    'Kecil': 0,
-    'Sedang': 3000,
-    'Besar': 6000,
-  };
+    if (ukuran == 'Sedang') {
+      harga = harga + 3000;
+    } else if (ukuran == 'Besar') {
+      harga = harga + 6000;
+    }
 
-  int get _total {
-    int satuan = widget.menu.harga + _hargaUkuran[_ukuran]!;
-    if (_extraShot) satuan += 4000;
-    if (_whippedCream) satuan += 3000;
-    return satuan * _jumlah.round();
+    if (extraShot) {
+      harga = harga + 4000;
+    }
+
+    return harga * jumlah.round();
   }
 
-  @override
-  void dispose() {
-    _namaCtrl.dispose();
-    super.dispose();
-  }
+  // Dipanggil saat tombol Pesan ditekan
+  void pesan() {
+    // cek nama tidak boleh kosong
+    if (namaController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Nama harus diisi!')),
+      );
+      return;
+    }
 
-  Future<void> _pilihTanggal() async {
-    final hasil = await showDatePicker(
-      context: context,
-      initialDate: _tanggal,
-      firstDate: DateTime.now().subtract(const Duration(days: 0)),
-      lastDate: DateTime.now().add(const Duration(days: 30)),
-    );
-    if (hasil != null) setState(() => _tanggal = hasil);
-  }
-
-  void _kirim() {
-    if (!_formKey.currentState!.validate()) return;
+    // pindah ke halaman ringkasan sambil membawa data
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => HalamanRingkasan(
+        builder: (context) => HalamanRingkasan(
           menu: widget.menu,
-          nama: _namaCtrl.text.trim(),
-          jumlah: _jumlah.round(),
-          ukuran: _ukuran,
-          toppings: [
-            if (_extraShot) 'Extra shot',
-            if (_whippedCream) 'Whipped cream',
-          ],
-          bawaPulang: _bawaPulang,
-          tanggal: _tanggal,
-          total: _total,
+          nama: namaController.text,
+          jumlah: jumlah.round(),
+          ukuran: ukuran,
+          extraShot: extraShot,
+          bawaPulang: bawaPulang,
+          total: hitungTotal(),
         ),
       ),
     );
@@ -76,113 +67,90 @@ class _HalamanPesanState extends State<HalamanPesan> {
 
   @override
   Widget build(BuildContext context) {
-    final m = widget.menu;
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Pesan ${m.nama}'),
-        backgroundColor: m.warna,
-        foregroundColor: Colors.white,
-      ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            TextFormField(
-              controller: _namaCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Nama pemesan',
-                prefixIcon: Icon(Icons.person),
-                border: OutlineInputBorder(),
-              ),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Nama wajib diisi' : null,
+      appBar: AppBar(title: Text('Pesan ${widget.menu.nama}')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          // 1. Input nama
+          TextField(
+            controller: namaController,
+            decoration: const InputDecoration(
+              labelText: 'Nama pemesan',
+              border: OutlineInputBorder(),
             ),
-            const SizedBox(height: 20),
-            Text('Jumlah: ${_jumlah.round()} gelas',
-                style: const TextStyle(fontWeight: FontWeight.bold)),
-            Slider(
-              value: _jumlah,
-              min: 1,
-              max: 10,
-              divisions: 9,
-              label: _jumlah.round().toString(),
-              onChanged: (v) => setState(() => _jumlah = v),
-            ),
-            const Text('Ukuran',
-                style: TextStyle(fontWeight: FontWeight.bold)),
-            RadioGroup<String>(
-              groupValue: _ukuran,
-              onChanged: (v) => setState(() => _ukuran = v!),
-              child: Column(
-                children: _hargaUkuran.entries
-                    .map((e) => RadioListTile<String>(
-                          value: e.key,
-                          title: Text(e.key),
-                          subtitle: Text(e.value == 0
-                              ? 'Harga normal'
-                              : '+ ${formatRupiah(e.value)}'),
-                          dense: true,
-                        ))
+          ),
+          const SizedBox(height: 16),
+
+          // 2. Slider jumlah
+          Text('Jumlah: ${jumlah.round()} gelas'),
+          Slider(
+            value: jumlah,
+            min: 1,
+            max: 10,
+            divisions: 9,
+            onChanged: (nilai) {
+              setState(() {
+                jumlah = nilai;
+              });
+            },
+          ),
+
+          // 3. Pilihan ukuran
+          Row(
+            children: [
+              const Text('Ukuran: '),
+              const SizedBox(width: 12),
+              DropdownButton<String>(
+                value: ukuran,
+                items: ['Kecil', 'Sedang', 'Besar']
+                    .map((u) => DropdownMenuItem(value: u, child: Text(u)))
                     .toList(),
+                onChanged: (pilihan) {
+                  setState(() {
+                    ukuran = pilihan!;
+                  });
+                },
               ),
-            ),
-            const Text('Tambahan',
-                style: TextStyle(fontWeight: FontWeight.bold)),
-            CheckboxListTile(
-              value: _extraShot,
-              onChanged: (v) => setState(() => _extraShot = v!),
-              title: const Text('Extra shot'),
-              subtitle: const Text('+ Rp 4.000'),
-              dense: true,
-            ),
-            CheckboxListTile(
-              value: _whippedCream,
-              onChanged: (v) => setState(() => _whippedCream = v!),
-              title: const Text('Whipped cream'),
-              subtitle: const Text('+ Rp 3.000'),
-              dense: true,
-            ),
-            SwitchListTile(
-              value: _bawaPulang,
-              onChanged: (v) => setState(() => _bawaPulang = v),
-              title: const Text('Bawa pulang'),
-              secondary: const Icon(Icons.shopping_bag),
-            ),
-            ListTile(
-              leading: const Icon(Icons.calendar_month),
-              title: const Text('Tanggal ambil'),
-              subtitle: Text(
-                  '${_tanggal.day}/${_tanggal.month}/${_tanggal.year}'),
-              trailing: const Icon(Icons.edit_calendar),
-              onTap: _pilihTanggal,
-            ),
-            const Divider(height: 32),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Total', style: TextStyle(fontSize: 18)),
-                Text(
-                  formatRupiah(_total),
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.brown,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: _kirim,
-              icon: const Icon(Icons.check),
-              label: const Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
-                child: Text('Pesan Sekarang'),
-              ),
-            ),
-          ],
-        ),
+            ],
+          ),
+
+          // 4. Checkbox tambahan
+          CheckboxListTile(
+            title: const Text('Extra shot (+Rp 4.000)'),
+            value: extraShot,
+            onChanged: (nilai) {
+              setState(() {
+                extraShot = nilai!;
+              });
+            },
+          ),
+
+          // 5. Switch bawa pulang
+          SwitchListTile(
+            title: const Text('Bawa pulang'),
+            value: bawaPulang,
+            onChanged: (nilai) {
+              setState(() {
+                bawaPulang = nilai;
+              });
+            },
+          ),
+          const SizedBox(height: 16),
+
+          // Total harga
+          Text(
+            'Total: ${formatRupiah(hitungTotal())}',
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 16),
+
+          // Tombol pesan
+          ElevatedButton(
+            onPressed: pesan,
+            child: const Text('Pesan Sekarang'),
+          ),
+        ],
       ),
     );
   }

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'halaman_beranda.dart';
 
-void main() => runApp(const KopiKitaApp());
+// Fungsi pertama yang dijalankan saat aplikasi dibuka
+void main() {
+  runApp(const KopiKitaApp());
+}
 
 class KopiKitaApp extends StatelessWidget {
   const KopiKitaApp({super.key});
@@ -11,12 +14,8 @@ class KopiKitaApp extends StatelessWidget {
     return MaterialApp(
       title: 'Kopi Kita',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: Colors.brown,
-        scaffoldBackgroundColor: const Color(0xFFFAF5F0),
-      ),
-      home: const HalamanBeranda(),
+      theme: ThemeData(primarySwatch: Colors.brown),
+      home: const HalamanBeranda(), // halaman pertama
     );
   }
 }
