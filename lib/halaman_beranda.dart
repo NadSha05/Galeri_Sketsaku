@@ -1,49 +1,42 @@
 import 'package:flutter/material.dart';
-import 'model_menu.dart';
-import 'halaman_pesan.dart';
 
-// TAMPILAN 1: Beranda (daftar menu kopi)
+// HALAMAN 1: Beranda (sambutan + tombol)
 class HalamanBeranda extends StatelessWidget {
-  const HalamanBeranda({super.key});
+  // fungsi untuk pindah ke halaman lain di menu
+  final Function(int) pindahHalaman;
+
+  const HalamanBeranda({super.key, required this.pindahHalaman});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Kopi Kita')),
-      body: Column(
-        children: [
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Text(
-              'Selamat datang! Pilih kopi favoritmu:',
-              style: TextStyle(fontSize: 18),
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.coffee, size: 100, color: Colors.brown),
+            const SizedBox(height: 16),
+            const Text(
+              'Selamat datang di Kopi Kita!',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
-          ),
-          // Daftar menu dibuat dari data di model_menu.dart
-          Expanded(
-            child: ListView.builder(
-              itemCount: daftarMenu.length,
-              itemBuilder: (context, index) {
-                final menu = daftarMenu[index];
-                return ListTile(
-                  leading: const Icon(Icons.coffee),
-                  title: Text(menu.nama),
-                  subtitle: Text(formatRupiah(menu.harga)),
-                  trailing: const Icon(Icons.arrow_forward),
-                  onTap: () {
-                    // pindah ke halaman pesan
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => HalamanPesan(menu: menu),
-                      ),
-                    );
-                  },
-                );
-              },
+            const SizedBox(height: 8),
+            const Text('Mau minum apa hari ini?'),
+            const SizedBox(height: 32),
+            ElevatedButton.icon(
+              onPressed: () => pindahHalaman(1), // ke Menu Kopi
+              icon: const Icon(Icons.coffee),
+              label: const Text('Lihat Menu Kopi'),
             ),
-          ),
-        ],
+            const SizedBox(height: 12),
+            ElevatedButton.icon(
+              onPressed: () => pindahHalaman(2), // ke Pesan
+              icon: const Icon(Icons.shopping_cart),
+              label: const Text('Pesan Sekarang'),
+            ),
+          ],
+        ),
       ),
     );
   }

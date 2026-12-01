@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'model_menu.dart';
 import 'halaman_ringkasan.dart';
 
-// TAMPILAN 2: Form pemesanan
-// Memakai StatefulWidget karena isinya bisa berubah
+// HALAMAN 3: Form pemesanan
+// Bisa dibuka dari menu bawah, atau dari daftar Menu Kopi
 class HalamanPesan extends StatefulWidget {
-  final MenuKopi menu;
+  final MenuKopi? menu; // boleh kosong
+  final bool tampilkanAppBar;
 
-  const HalamanPesan({super.key, required this.menu});
+  const HalamanPesan({super.key, this.menu, this.tampilkanAppBar = false});
 
   @override
   State<HalamanPesan> createState() => _HalamanPesanState();
@@ -16,14 +17,22 @@ class HalamanPesan extends StatefulWidget {
 class _HalamanPesanState extends State<HalamanPesan> {
   // Variabel untuk menyimpan pilihan pengguna
   final TextEditingController namaController = TextEditingController();
+  late MenuKopi menuDipilih;
   double jumlah = 1;
   String ukuran = 'Kecil';
   bool extraShot = false;
   bool bawaPulang = false;
 
+  @override
+  void initState() {
+    super.initState();
+    // kalau menu tidak dikirim, pakai menu pertama
+    menuDipilih = widget.menu ?? daftarMenu[0];
+  }
+
   // Menghitung total harga
   int hitungTotal() {
-    int harga = widget.menu.harga;
+    int harga = menuDipilih.harga;
 
     if (ukuran == 'Sedang') {
       harga = harga + 3000;
@@ -53,7 +62,7 @@ class _HalamanPesanState extends State<HalamanPesan> {
       context,
       MaterialPageRoute(
         builder: (context) => HalamanRingkasan(
-          menu: widget.menu,
+          menu: menuDipilih,
           nama: namaController.text,
           jumlah: jumlah.round(),
           ukuran: ukuran,
@@ -68,11 +77,33 @@ class _HalamanPesanState extends State<HalamanPesan> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Pesan ${widget.menu.nama}')),
+      appBar: widget.tampilkanAppBar
+          ? AppBar(title: Text('Pesan ${menuDipilih.nama}'))
+          : null,
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // 1. Input nama
+          // 1. Pilih menu
+          Row(
+            children: [
+              const Text('Menu: '),
+              const SizedBox(width: 12),
+              DropdownButton<MenuKopi>(
+                value: menuDipilih,
+                items: daftarMenu
+                    .map((m) => DropdownMenuItem(value: m, child: Text(m.nama)))
+                    .toList(),
+                onChanged: (pilihan) {
+                  setState(() {
+                    menuDipilih = pilihan!;
+                  });
+                },
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+
+          // 2. Input nama
           TextField(
             controller: namaController,
             decoration: const InputDecoration(
@@ -82,7 +113,7 @@ class _HalamanPesanState extends State<HalamanPesan> {
           ),
           const SizedBox(height: 16),
 
-          // 2. Slider jumlah
+          // 3. Slider jumlah
           Text('Jumlah: ${jumlah.round()} gelas'),
           Slider(
             value: jumlah,
@@ -96,7 +127,7 @@ class _HalamanPesanState extends State<HalamanPesan> {
             },
           ),
 
-          // 3. Pilihan ukuran
+          // 4. Pilihan ukuran
           Row(
             children: [
               const Text('Ukuran: '),
@@ -115,7 +146,7 @@ class _HalamanPesanState extends State<HalamanPesan> {
             ],
           ),
 
-          // 4. Checkbox tambahan
+          // 5. Checkbox tambahan
           CheckboxListTile(
             title: const Text('Extra shot (+Rp 4.000)'),
             value: extraShot,
@@ -126,7 +157,7 @@ class _HalamanPesanState extends State<HalamanPesan> {
             },
           ),
 
-          // 5. Switch bawa pulang
+          // 6. Switch bawa pulang
           SwitchListTile(
             title: const Text('Bawa pulang'),
             value: bawaPulang,

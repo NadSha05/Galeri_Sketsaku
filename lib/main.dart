@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'halaman_beranda.dart';
+import 'halaman_utama.dart';
 
 // Fungsi pertama yang dijalankan saat aplikasi dibuka
 void main() {
@@ -15,7 +15,7 @@ class KopiKitaApp extends StatelessWidget {
       title: 'Kopi Kita',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(primarySwatch: Colors.brown),
-      home: const HalamanBeranda(), // halaman pertama
+      home: const HalamanUtama(), // halaman pertama yang punya menu
     );
   }
 }
