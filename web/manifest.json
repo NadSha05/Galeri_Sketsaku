@@ -1,11 +1,11 @@
 {
-    "name": "Kopi Kita",
-    "short_name": "Kopi Kita",
+    "name": "Sketsaku",
+    "short_name": "Sketsaku",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#FAF5F0",
     "theme_color": "#795548",
-    "description": "Kopi Kita - aplikasi pemesanan kopi.",
+    "description": "Sketsaku - aplikasi khusus untuk pameran karya seni sketsa.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'dekorasi.dart';
 import 'halaman_beranda.dart';
-import 'halaman_menu.dart';
-import 'halaman_pesan.dart';
-import 'halaman_pengaturan.dart';
+import 'halaman_galeri.dart';
+import 'halaman_favorit.dart';
+import 'halaman_tentang.dart';
 
-// HALAMAN UTAMA: tempat menu navigasi
-// Ada 2 menu: Drawer (menu samping) dan Bottom Navigation (menu bawah)
+// ============================================================================
+// HALAMAN UTAMA (RESPONSIF)
+// - Layar sempit (HP)  : menu kapsul melayang di bawah
+// - Layar lebar (Chrome): menu samping vertikal berbentuk kapsul
+// ============================================================================
 class HalamanUtama extends StatefulWidget {
   const HalamanUtama({super.key});
 
@@ -14,12 +18,31 @@ class HalamanUtama extends StatefulWidget {
 }
 
 class _HalamanUtamaState extends State<HalamanUtama> {
-  // nomor halaman yang sedang dibuka (0 sampai 3)
   int nomorHalaman = 0;
 
-  final List<String> judul = ['Beranda', 'Menu Kopi', 'Pesan', 'Pengaturan'];
+  final List<String> judulAppbar = [
+    'sketsaku.art',
+    'explore vault',
+    'saved faves',
+    'artist profile',
+  ];
 
-  // Fungsi untuk pindah halaman
+  final List<String> labelNav = ['Feed', 'Vault', 'Faves', 'Me'];
+
+  final List<IconData> ikonMati = [
+    Icons.auto_awesome_outlined,
+    Icons.grid_view_outlined,
+    Icons.favorite_border_rounded,
+    Icons.face_retouching_natural_outlined,
+  ];
+
+  final List<IconData> ikonAktif = [
+    Icons.auto_awesome,
+    Icons.grid_view_rounded,
+    Icons.favorite_rounded,
+    Icons.face,
+  ];
+
   void pindahHalaman(int nomor) {
     setState(() {
       nomorHalaman = nomor;
@@ -28,82 +51,244 @@ class _HalamanUtamaState extends State<HalamanUtama> {
 
   @override
   Widget build(BuildContext context) {
-    // Daftar 4 halaman
-    final List<Widget> halaman = [
+    final bool layarLebar = MediaQuery.of(context).size.width >= 800;
+
+    final List<Widget> daftarHalaman = [
       HalamanBeranda(pindahHalaman: pindahHalaman),
-      const HalamanMenu(),
-      const HalamanPesan(),
-      const HalamanPengaturan(),
+      const HalamanGaleri(),
+      const HalamanFavorit(),
+      const HalamanTentang(),
     ];
 
-    return Scaffold(
-      appBar: AppBar(title: Text(judul[nomorHalaman])),
+    // Semua halaman berada di dalam IndexedStack agar posisinya tidak hilang
+    final isi = IndexedStack(
+      index: nomorHalaman,
+      sizing: StackFit.expand,
+      children: daftarHalaman,
+    );
 
-      // MENU SAMPING (geser dari kiri atau tekan ikon garis tiga)
-      drawer: Drawer(
-        child: ListView(
-          children: [
-            const DrawerHeader(
-              decoration: BoxDecoration(color: Colors.brown),
-              child: Text(
-                'Kopi Kita',
-                style: TextStyle(color: Colors.white, fontSize: 24),
+    // Kolom utama: judul + pita teks berjalan + isi halaman
+    final kolomUtama = Column(
+      children: [
+        _buatHeader(layarLebar),
+        const PitaTeks(),
+        Expanded(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1100),
+              child: SizedBox.expand(child: isi),
+            ),
+          ),
+        ),
+      ],
+    );
+
+    return Scaffold(
+      body: LatarKertas(
+        child: SafeArea(
+          child: layarLebar
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buatSisiNav(),
+                    Expanded(child: kolomUtama),
+                  ],
+                )
+              : kolomUtama,
+        ),
+      ),
+      bottomNavigationBar: layarLebar ? null : _buatKapsulNav(),
+    );
+  }
+
+  // Judul halaman + lencana tahun + coretan pink
+  Widget _buatHeader(bool layarLebar) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(layarLebar ? 28 : 20, 12, 20, 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    judulAppbar[nomorHalaman],
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 26,
+                      letterSpacing: -1,
+                      color: warnaHitam,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: warnaLime,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: warnaHitam, width: 1),
+                    ),
+                    child: const Text(
+                      '2026',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        color: warnaHitam,
+                      ),
+                    ),
+                  ),
+                ],
               ),
+              const SizedBox(height: 2),
+              const GarisCoretan(lebar: 96, warna: warnaPink),
+            ],
+          ),
+          const Spacer(),
+          if (layarLebar)
+            const Stiker(
+              teks: '100% handmade',
+              ikon: Icons.gesture,
+              warna: warnaLilac,
+              sudut: 0.04,
             ),
-            ListTile(
-              leading: const Icon(Icons.home),
-              title: const Text('Beranda'),
-              onTap: () {
-                pindahHalaman(0);
-                Navigator.pop(context); // tutup menu samping
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.coffee),
-              title: const Text('Menu Kopi'),
-              onTap: () {
-                pindahHalaman(1);
-                Navigator.pop(context);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.shopping_cart),
-              title: const Text('Pesan'),
-              onTap: () {
-                pindahHalaman(2);
-                Navigator.pop(context);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.settings),
-              title: const Text('Pengaturan'),
-              onTap: () {
-                pindahHalaman(3);
-                Navigator.pop(context);
-              },
+        ],
+      ),
+    );
+  }
+
+  // ---------- MENU SAMPING (layar lebar / Chrome) ----------
+  Widget _buatSisiNav() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 0, 16),
+      child: Container(
+        width: 88,
+        decoration: BoxDecoration(
+          color: warnaHitam,
+          borderRadius: BorderRadius.circular(36),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.18),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.brush_rounded, color: warnaLime, size: 28),
+            const SizedBox(height: 24),
+            for (int i = 0; i < 4; i++) _itemSisi(i),
+          ],
+        ),
       ),
+    );
+  }
 
-      // Isi halaman. IndexedStack menjaga isi form tidak hilang saat pindah menu
-      body: IndexedStack(index: nomorHalaman, children: halaman),
+  Widget _itemSisi(int i) {
+    final bool aktif = nomorHalaman == i;
+    final Color warnaTeks = aktif ? warnaHitam : Colors.white70;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () => pindahHalaman(i),
+        behavior: HitTestBehavior.opaque,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            width: 64,
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: BoxDecoration(
+              color: aktif ? warnaLime : Colors.transparent,
+              borderRadius: BorderRadius.circular(22),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(aktif ? ikonAktif[i] : ikonMati[i],
+                    size: 22, color: warnaTeks),
+                const SizedBox(height: 4),
+                Text(
+                  labelNav[i].toLowerCase(),
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    color: warnaTeks,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
-      // MENU BAWAH
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: nomorHalaman,
-        type: BottomNavigationBarType.fixed,
-        selectedItemColor: Colors.brown,
-        unselectedItemColor: Colors.grey,
-        onTap: pindahHalaman,
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Beranda'),
-          BottomNavigationBarItem(icon: Icon(Icons.coffee), label: 'Menu'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.shopping_cart), label: 'Pesan'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.settings), label: 'Pengaturan'),
-        ],
+  // ---------- MENU KAPSUL MELAYANG (layar sempit / HP) ----------
+  Widget _buatKapsulNav() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: Container(
+        height: 64,
+        decoration: BoxDecoration(
+          color: warnaHitam,
+          borderRadius: BorderRadius.circular(32),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.18),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            for (int i = 0; i < 4; i++) _itemKapsul(i),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _itemKapsul(int i) {
+    final bool aktif = nomorHalaman == i;
+    return GestureDetector(
+      onTap: () => pindahHalaman(i),
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: aktif ? warnaLime : Colors.transparent,
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              aktif ? ikonAktif[i] : ikonMati[i],
+              size: 20,
+              color: aktif ? warnaHitam : Colors.white70,
+            ),
+            if (aktif) ...[
+              const SizedBox(width: 6),
+              Text(
+                labelNav[i],
+                style: const TextStyle(
+                  color: warnaHitam,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

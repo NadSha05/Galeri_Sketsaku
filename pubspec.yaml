@@ -1,5 +1,5 @@
-name: kopi_kita
-description: "Kopi Kita - aplikasi pemesanan kopi dengan 3 tampilan."
+name: Galeri_Sketsaku
+description: "Galeri_Sketsaku - aplikasi khusus untuk pameran karya seni sketsa."
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -18,3 +18,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - images/
