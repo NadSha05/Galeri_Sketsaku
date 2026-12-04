@@ -1,0 +1,39 @@
+CARA MEMPUBLIKASIKAN GALERI (HANYA LIHAT) DENGAN GITHUB PAGES
+
+Pengunjung hanya bisa MELIHAT karya. Tombol "+ add sketch" tidak ada di versi publik,
+jadi tidak ada yang bisa menambah atau mengubah apa pun.
+
+A. SALIN FILE KE PROYEK
+   Salin pengaturan.dart (BARU) dan halaman_utama.dart ke folder lib/ (pilih Replace).
+
+B. BUILD VERSI PENGUNJUNG (tanpa tombol tambah)
+   Di terminal, di folder proyek:
+       flutter build web --release --base-href "/Kopi_Kita/"
+   (Jika nama repo GitHub kamu bukan Kopi_Kita, ganti sesuai nama repo.)
+
+C. SALIN HASIL BUILD KE FOLDER docs
+       xcopy /E /I /Y build\web docs
+       type nul > docs\.nojekyll
+
+D. UNGGAH KE GITHUB
+       git add .
+       git commit -m "Publikasi galeri sketsa"
+       git push
+
+E. AKTIFKAN GITHUB PAGES (sekali saja)
+   1. Buka repo di github.com -> Settings -> Pages
+   2. Source: "Deploy from a branch"
+   3. Branch: main, folder: /docs -> Save
+   4. Tunggu 1-3 menit. Link galeri:
+        https://nadsha05.github.io/Kopi_Kita/
+   Link inilah yang dibagikan ke orang lain.
+   (GitHub Pages gratis mengharuskan repo berstatus Public.)
+
+MENAMBAH KARYA BARU (UNTUK KAMU)
+   Cara permanen, terlihat semua pengunjung:
+   1. Salin foto ke folder images/
+   2. Tambahkan satu blok Sketsa(...) di data_sketsa.dart
+   3. Ulangi langkah B, C, D
+   Cara cepat untuk mencoba di komputermu (tidak permanen, hilang saat refresh):
+       flutter run -d chrome --dart-define=PEMILIK=true
+   Dengan perintah ini tombol "+ add sketch" muncul, hanya di komputermu.

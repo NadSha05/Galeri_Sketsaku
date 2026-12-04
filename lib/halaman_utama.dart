@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'data_sketsa.dart';
 import 'dekorasi.dart';
+import 'form_tambah.dart';
+import 'pengaturan.dart';
 import 'halaman_beranda.dart';
 import 'halaman_galeri.dart';
 import 'halaman_favorit.dart';
@@ -53,18 +56,23 @@ class _HalamanUtamaState extends State<HalamanUtama> {
   Widget build(BuildContext context) {
     final bool layarLebar = MediaQuery.of(context).size.width >= 800;
 
-    final List<Widget> daftarHalaman = [
-      HalamanBeranda(pindahHalaman: pindahHalaman),
-      const HalamanGaleri(),
-      const HalamanFavorit(),
-      const HalamanTentang(),
-    ];
-
-    // Semua halaman berada di dalam IndexedStack agar posisinya tidak hilang
-    final isi = IndexedStack(
-      index: nomorHalaman,
-      sizing: StackFit.expand,
-      children: daftarHalaman,
+    // Semua halaman berada di dalam IndexedStack agar posisinya tidak hilang.
+    // ValueListenableBuilder membangun ulang halaman setiap kali ada karya baru
+    // (versiData berubah), jadi halaman dibuat TANPA 'const'.
+    final isi = ValueListenableBuilder<int>(
+      valueListenable: versiData,
+      builder: (context, versi, child) {
+        return IndexedStack(
+          index: nomorHalaman,
+          sizing: StackFit.expand,
+          children: [
+            HalamanBeranda(pindahHalaman: pindahHalaman),
+            HalamanGaleri(),
+            HalamanFavorit(),
+            HalamanTentang(),
+          ],
+        );
+      },
     );
 
     // Kolom utama: judul + pita teks berjalan + isi halaman
@@ -95,6 +103,26 @@ class _HalamanUtamaState extends State<HalamanUtama> {
                   ],
                 )
               : kolomUtama,
+        ),
+      ),
+      // Tombol plus (+) untuk menambah karya baru.
+      // Tombol ini HANYA ada jika modePemilik = true (lihat pengaturan.dart).
+      // Di versi yang dipublikasikan, tombol ini tidak ada sama sekali.
+      floatingActionButton: !modePemilik
+          ? null
+          : FloatingActionButton.extended(
+        onPressed: () => bukaFormTambah(context),
+        backgroundColor: warnaLime,
+        foregroundColor: warnaHitam,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: warnaHitam, width: 1.5),
+        ),
+        icon: const Icon(Icons.add_rounded),
+        label: const Text(
+          'add sketch',
+          style: TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
       bottomNavigationBar: layarLebar ? null : _buatKapsulNav(),

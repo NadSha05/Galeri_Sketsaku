@@ -1,0 +1,31 @@
+AGAR GALERI BISA DIBUKA LANGSUNG DARI LINK (SEPERTI WEBSITE)
+
+Hasil akhirnya:
+    https://nadsha05.github.io/Kopi_Kita/
+Siapa pun cukup membuka link itu di browser. Tidak perlu Flutter, tidak perlu install.
+Pengunjung hanya bisa melihat karya (tidak ada tombol tambah/ubah).
+
+LANGKAH (sekali saja):
+1. Pastikan file lib/pengaturan.dart dan lib/halaman_utama.dart versi terbaru sudah ada.
+2. Di VS Code, buat file baru dengan nama lengkap:
+       .github/workflows/deploy.yml
+   (ketik namanya persis begitu; VS Code otomatis membuat foldernya),
+   lalu tempel isi file deploy.yml yang saya kirim.
+3. Kirim ke GitHub:
+       git add .
+       git commit -m "Publikasi galeri sketsa"
+       git push
+4. Di github.com buka repo -> Settings -> Pages
+       Build and deployment -> Source: pilih "GitHub Actions"
+5. Buka tab Actions di repo. Tunggu proses "Publikasi Galeri Sketsa" selesai
+   (centang hijau, sekitar 3-5 menit).
+6. Buka link di atas. Selesai.
+
+SETELAH ITU:
+Setiap kali menambah karya (foto di images/ + blok baru di data_sketsa.dart),
+cukup git add, git commit, git push. Link otomatis diperbarui, tidak perlu build manual.
+
+CATATAN:
+- Repo harus Public (syarat GitHub Pages gratis).
+- Link dimulai dengan nama akun dan nama repo. Jika repo diganti nama, link ikut berubah.
+- Pembukaan pertama bisa agak lambat beberapa detik karena Flutter web memuat dulu.

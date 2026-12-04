@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'data_sketsa.dart';
 import 'gambar_sketsa.dart';
 import 'halaman_detail.dart';

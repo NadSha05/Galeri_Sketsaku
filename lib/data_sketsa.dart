@@ -37,7 +37,8 @@ const List<String> daftarAlat = ['Pensil', 'Arang', 'Pena', 'Spidol'];
 // ============================================================================
 // Menyimpan seluruh data karya. Beberapa file gambar yang merupakan seri atau
 // sudut pandang berbeda dari objek yang sama digabungkan dalam satu 'daftarGambar'.
-const List<Sketsa> daftarSketsa = [
+// 'final' (bukan 'const') agar daftar ini BISA ditambah lewat tombol plus (+).
+final List<Sketsa> daftarSketsa = [
   // Karya 1: Sketsa mata tunggal dengan arsiran lembut
   Sketsa(
     judul: 'Tatapan Pertama',
@@ -224,4 +225,31 @@ void ubahFavorit(int nomor) {
 
   // Simpan list baru ke dalam ValueNotifier untuk memicu pembaruan tampilan UI.
   daftarFavorit.value = baru;
+}
+
+// ============================================================================
+// 5. FITUR TAMBAH KARYA (TOMBOL PLUS +)
+// ============================================================================
+// Penanda perubahan data. Setiap kali ada karya baru, angka ini naik satu,
+// sehingga halaman yang mendengarkannya (ValueListenableBuilder) ikut diperbarui.
+final ValueNotifier<int> versiData = ValueNotifier(0);
+
+// Tempat menyimpan foto yang dipilih lewat tombol plus.
+// Kuncinya berupa teks 'upload:0', 'upload:1', dst; isinya data foto (bytes).
+// GambarSketsa tahu cara menampilkan foto dengan kunci yang diawali 'upload:'.
+final Map<String, Uint8List> fotoMemori = {};
+int _nomorUpload = 0;
+
+// Menyimpan satu foto ke fotoMemori, lalu mengembalikan kuncinya.
+String simpanFotoMemori(Uint8List data) {
+  final kunci = 'upload:$_nomorUpload';
+  _nomorUpload++;
+  fotoMemori[kunci] = data;
+  return kunci;
+}
+
+// Menambahkan karya baru ke daftar, lalu memberi tahu halaman agar diperbarui.
+void tambahKarya(Sketsa baru) {
+  daftarSketsa.add(baru);
+  versiData.value = versiData.value + 1;
 }

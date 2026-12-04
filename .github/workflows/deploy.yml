@@ -1,0 +1,52 @@
+# ============================================================================
+# PUBLIKASI OTOMATIS KE GITHUB PAGES
+# Setiap kali kamu "git push" ke branch main, GitHub akan:
+#   1. memasang Flutter,
+#   2. membangun versi web (tanpa tombol tambah karya, jadi hanya bisa dilihat),
+#   3. menayangkannya di link GitHub Pages.
+# Kamu tidak perlu menjalankan flutter build atau menyalin folder docs lagi.
+# ============================================================================
+name: Publikasi Galeri Sketsa
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # memungkinkan dijalankan manual dari tab Actions
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - run: flutter pub get
+
+      # base-href otomatis memakai nama repo, jadi tidak perlu diubah manual.
+      - run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
